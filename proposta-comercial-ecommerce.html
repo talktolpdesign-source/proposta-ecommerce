@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Proposta comercial LP Studio — Desenvolvimento de E-commerce completo.">
+  <title>LP Studio — Proposta E-commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #090b0a;
+      --ink-soft: #101411;
+      --paper: #f4f5f1;
+      --paper-2: #e9ebe5;
+      --muted: #a6ada4;
+      --muted-dark: #5d665e;
+      --line-dark: rgba(255,255,255,.14);
+      --line-light: rgba(9,11,10,.15);
+      --green: #b8ff9b;
+      --green-2: #75e779;
+      --green-deep: #153d22;
+      --max: 1240px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
+    body { margin: 0; overflow-x: hidden; background: var(--ink); color: var(--paper); font-family: "Manrope", sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    button, a { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    ::selection { background: var(--green); color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+
+    .skip { position: fixed; left: 18px; top: -80px; z-index: 999; padding: 12px 18px; border-radius: 999px; background: var(--green); color: var(--ink); transition: top .2s; }
+    .skip:focus { top: 18px; }
+    .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 300; background: rgba(255,255,255,.08); }
+    .progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg,var(--green-2),var(--green)); box-shadow: 0 0 24px var(--green-2); }
+
+    .topbar { position: fixed; inset: 0 0 auto; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 22px clamp(24px,4vw,64px); mix-blend-mode: difference; color: white; pointer-events: none; }
+    .brand, .slide-count { pointer-events: auto; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 22px; height: 26px; object-fit: contain; }
+    .brand-type { width: 92px; height: auto; object-fit: contain; }
+    .slide-count { font-family: "DM Sans", sans-serif; font-size: 12px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+
+    .rail { position: fixed; right: clamp(18px,2vw,32px); top: 50%; transform: translateY(-50%); z-index: 220; display: grid; gap: 10px; }
+    .rail button { width: 9px; height: 9px; padding: 0; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: transparent; cursor: pointer; transition: .2s var(--ease); }
+    .rail button.active { border-color: var(--green); background: var(--green); box-shadow: 0 0 16px rgba(117,231,121,.7); transform: scale(1.3); }
+
+    .slide { min-height: 100svh; scroll-snap-align: start; position: relative; display: grid; align-items: center; overflow: hidden; padding: clamp(78px,9vh,112px) clamp(24px,6vw,92px) clamp(54px,7vh,82px); isolation: isolate; }
+    .slide.light { background: var(--paper); color: var(--ink); }
+    .slide.dark { background: var(--ink); color: var(--paper); }
+    .slide.soft { background: var(--paper-2); color: var(--ink); }
+    .inner { width: min(100%, var(--max)); margin: 0 auto; position: relative; z-index: 2; }
+    .kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 clamp(28px,4vh,50px); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--green-2); }
+    .light .kicker, .soft .kicker { color: var(--green-deep); }
+    .kicker::before { content: ""; width: 34px; height: 1px; background: currentColor; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1,h2,h3 { text-wrap: balance; }
+    h1 { max-width: 1050px; margin-bottom: 30px; font-family: "DM Sans", sans-serif; font-size: clamp(52px,8vw,112px); line-height: .92; letter-spacing: -.065em; }
+    h2 { max-width: 980px; margin-bottom: clamp(24px,4vh,42px); font-family: "DM Sans", sans-serif; font-size: clamp(34px,4.6vw,64px); line-height: 1; letter-spacing: -.05em; }
+    h3 { font-family: "DM Sans", sans-serif; font-size: clamp(21px,2.2vw,31px); line-height: 1.08; letter-spacing: -.035em; }
+    .serif { font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; color: var(--green); letter-spacing: -.035em; }
+    .light .serif, .soft .serif { color: var(--green-deep); }
+    .lead { max-width: 760px; margin-bottom: 0; font-size: clamp(17px,1.7vw,23px); line-height: 1.55; color: var(--muted); }
+    .light .lead, .soft .lead { color: var(--muted-dark); }
+    .small { font-size: 13px; color: var(--muted); }
+    .accent { color: var(--green); }
+    .light .accent, .soft .accent { color: #276c38; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(280px,.92fr); gap: clamp(40px,7vw,110px); align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .stack { display: grid; gap: 12px; }
+    .card { position: relative; padding: clamp(22px,3vw,36px); border: 1px solid var(--line-dark); border-radius: 18px; background: rgba(255,255,255,.035); }
+    .light .card, .soft .card { border-color: var(--line-light); background: rgba(255,255,255,.56); }
+    .card.tint { background: linear-gradient(135deg,rgba(184,255,155,.16),rgba(184,255,155,.035)); border-color: rgba(184,255,155,.28); }
+    .light .card.tint, .soft .card.tint { background: linear-gradient(135deg,#d9ffd0,rgba(255,255,255,.75)); border-color: rgba(21,61,34,.16); }
+    .card-index { margin-bottom: 26px; font-family: "DM Sans",sans-serif; font-size: 11px; letter-spacing: .13em; color: var(--green-2); }
+    .light .card-index, .soft .card-index { color: var(--green-deep); }
+    .card p { margin-bottom: 0; color: var(--muted); }
+    .light .card p, .soft .card p { color: var(--muted-dark); }
+    .quote { max-width: 870px; margin-top: clamp(36px,6vh,68px); padding: 26px 30px; border-left: 2px solid var(--green); background: linear-gradient(90deg,rgba(184,255,155,.13),transparent); font-size: clamp(18px,2vw,27px); line-height: 1.45; }
+    .light .quote, .soft .quote { border-color: var(--green-deep); background: linear-gradient(90deg,rgba(117,231,121,.23),transparent); }
+    .list { display: grid; gap: 15px; margin: 0; padding: 0; list-style: none; }
+    .list li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; color: var(--muted); font-size: clamp(15px,1.2vw,18px); line-height: 1.45; }
+    .light .list li, .soft .list li { color: var(--muted-dark); }
+    .list li::before { content: "↗"; color: var(--green-2); font-weight: 700; }
+    .light .list li::before, .soft .list li::before { color: var(--green-deep); }
+    .number-list { counter-reset: item; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .number-list li { counter-increment: item; display: grid; grid-template-columns: 58px 1fr; align-items: start; padding: 18px 0; border-top: 1px solid currentColor; border-color: var(--line-dark); }
+    .light .number-list li, .soft .number-list li { border-color: var(--line-light); }
+    .number-list li::before { content: counter(item,decimal-leading-zero); font-family: "DM Sans",sans-serif; font-size: 12px; font-weight: 700; color: var(--green-2); }
+    .light .number-list li::before, .soft .number-list li::before { color: var(--green-deep); }
+    .number-list strong { display: block; margin-bottom: 5px; font-size: 17px; color: currentColor; }
+    .number-list span { color: var(--muted); }
+    .light .number-list span, .soft .number-list span { color: var(--muted-dark); }
+
+    .orb { position: absolute; z-index: -1; border-radius: 46% 54% 60% 40%; pointer-events: none; filter: saturate(1.15); }
+    .orb::before, .orb::after { content: ""; position: absolute; inset: 8%; border-radius: inherit; }
+    .orb::before { background: radial-gradient(circle at 25% 20%,#eaffdf 0 3%,#8cff8a 13%,#24713d 34%,#0b1f10 63%,#030504 74%); box-shadow: inset -35px -24px 55px #000, inset 28px 20px 44px rgba(184,255,155,.7), 0 28px 100px rgba(85,255,110,.18); transform: rotate(18deg); }
+    .orb::after { inset: 24%; border: 2px solid rgba(210,255,199,.45); box-shadow: 0 0 30px rgba(184,255,155,.4), inset 0 0 24px rgba(184,255,155,.28); }
+    .orb.hero-orb { width: min(56vw,760px); aspect-ratio: 1; right: -10vw; bottom: -32%; transform: rotate(-12deg); }
+    .orb.side-orb { width: min(43vw,600px); aspect-ratio: 1; right: -16vw; bottom: -20%; }
+    .veil { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse at 82% 35%,rgba(74,219,96,.17),transparent 28%), linear-gradient(110deg,transparent 52%,rgba(184,255,155,.04)); }
+    .grain { position: absolute; inset: 0; opacity: .2; pointer-events: none; z-index: 10; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
+
+    .hero .inner { align-self: center; }
+    .hero h1 { max-width: 940px; font-size: clamp(52px,6.9vw,100px); }
+    .closing .inner { padding-bottom: 68px; }
+    .hero-meta { display: flex; gap: 28px; align-items: center; margin-top: 40px; font-family: "DM Sans",sans-serif; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+    .hero-meta::before { content: ""; width: 80px; height: 1px; background: var(--green); }
+    .statement { text-align: center; }
+    .statement .inner { min-height: min(580px,72svh); display: flex; flex-direction: column; justify-content: center; }
+    .statement h2 { margin-inline: auto; }
+    .statement .lead { margin-inline: auto; }
+
+    .metric { padding: 22px 0; border-bottom: 1px solid var(--line-dark); }
+    .light .metric, .soft .metric { border-color: var(--line-light); }
+    .metric b { display: block; margin-bottom: 4px; font-size: 19px; }
+    .metric span { color: var(--muted); }
+    .light .metric span, .soft .metric span { color: var(--muted-dark); }
+    .pill { display: inline-flex; align-items: center; gap: 9px; width: fit-content; padding: 7px 11px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green-2); box-shadow: 0 0 12px rgba(117,231,121,.8); }
+    .plan-outcome { margin-top: 28px; padding: 20px 22px; border-radius: 16px; background: linear-gradient(135deg,rgba(184,255,155,.18),rgba(184,255,155,.04)); border: 1px solid rgba(184,255,155,.26); color: var(--paper); }
+    .light .plan-outcome,.soft .plan-outcome { background: linear-gradient(135deg,#d9ffd0,rgba(255,255,255,.74)); border-color: rgba(21,61,34,.14); color: var(--ink); }
+    .plan-outcome strong { display: block; margin-bottom: 5px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .plan-price { margin-top: auto; padding-top: 18px; font-family: "DM Sans",sans-serif; font-size: clamp(19px,2vw,28px); font-weight: 700; letter-spacing: -.035em; color: var(--green); }
+    .signal-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .signal { padding: 8px 12px; border: 1px solid rgba(21,61,34,.16); border-radius: 999px; background: #e5f9df; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green-deep); }
+    .dark .signal { border-color: rgba(184,255,155,.24); background: rgba(184,255,155,.1); color: var(--green); }
+
+    .journey-flow { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; counter-reset: journey; }
+    .journey-step { counter-increment: journey; min-height: 220px; display: flex; flex-direction: column; padding: 22px; }
+    .journey-step::before { content: counter(journey,decimal-leading-zero); margin-bottom: auto; font-family: "DM Sans",sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--green-2); }
+    .journey-step h3 { margin: 40px 0 8px; font-size: clamp(18px,1.75vw,24px); }
+    .journey-step p { font-size: 13px; line-height: 1.45; }
+    .light .journey-step::before,.soft .journey-step::before { color: var(--green-deep); }
+
+    .dense-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .dense-card { min-height: 0; padding: 18px; }
+    .dense-card .card-index { margin-bottom: 10px; }
+    .dense-card h3 { margin-bottom: 8px; font-size: 18px; }
+    .dense-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .dense-list li { font-size: 10.5px; line-height: 1.28; color: var(--muted-dark); }
+    .dense-list li::before { content: "↗"; margin-right: 5px; color: var(--green-deep); }
+    .dark .dense-list li { color: var(--muted); }
+    .dark .dense-list li::before { color: var(--green-2); }
+    .dense-result { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-light); font-size: 10.5px; line-height: 1.35; color: var(--ink); }
+    .dark .dense-result { border-color: var(--line-dark); color: var(--paper); }
+    .dense-result strong { display: block; margin-bottom: 3px; color: var(--green-deep); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .dark .dense-result strong { color: var(--green); }
+
+    .roadmap-carousel { position: relative; }
+    .roadmap-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; }
+    .roadmap-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .roadmap-tab { min-height: 64px; padding: 11px 16px; border: 1px solid var(--line-light); border-radius: 14px; background: rgba(255,255,255,.66); color: var(--ink); text-align: left; cursor: pointer; transition: background .22s var(--ease),border-color .22s var(--ease),transform .22s var(--ease); }
+    .roadmap-tab:hover { transform: translateY(-2px); border-color: rgba(21,61,34,.32); }
+    .roadmap-tab[aria-selected="true"] { border-color: rgba(21,61,34,.26); background: #dfffd6; box-shadow: inset 0 0 0 1px rgba(21,61,34,.05); }
+    .roadmap-tab span { display: block; margin-bottom: 3px; font: 700 9px "DM Sans",sans-serif; letter-spacing: .13em; text-transform: uppercase; color: var(--green-deep); }
+    .roadmap-tab strong { display: block; font-size: 13px; line-height: 1.25; }
+    .roadmap-controls { display: flex; align-items: center; gap: 9px; }
+    .roadmap-arrow { width: 48px; height: 48px; padding: 0; border: 1px solid var(--line-light); border-radius: 50%; background: white; color: var(--ink); font-size: 22px; cursor: pointer; transition: transform .2s var(--ease),background .2s; }
+    .roadmap-arrow:hover { transform: translateY(-2px); background: #dfffd6; }
+    .roadmap-arrow:active { transform: scale(.96); }
+    .roadmap-status { min-width: 48px; font: 600 11px "DM Sans",sans-serif; color: var(--muted-dark); text-align: center; font-variant-numeric: tabular-nums; }
+    .roadmap-status b { color: var(--green-deep); font-size: 16px; }
+    .roadmap-panel { min-height: 360px; padding: 28px 30px; border: 1px solid rgba(21,61,34,.16); border-radius: 20px; background: linear-gradient(135deg,#e4ffdc 0%,rgba(255,255,255,.92) 72%); }
+    .roadmap-panel:nth-child(2) { background: linear-gradient(135deg,#fff 0%,#f1f4ee 100%); }
+    .roadmap-panel-grid { display: grid; grid-template-columns: minmax(260px,.72fr) minmax(0,1.28fr); gap: clamp(34px,5vw,76px); align-items: start; }
+    .roadmap-month { display: block; margin-bottom: 18px; font: 700 10px "DM Sans",sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--green-deep); }
+    .roadmap-panel h3 { max-width: 430px; margin-bottom: 18px; font-size: clamp(28px,2.8vw,40px); line-height: 1; }
+    .roadmap-result { padding: 18px 20px; border-left: 2px solid var(--green-deep); border-radius: 0 14px 14px 0; background: rgba(255,255,255,.7); font-size: 14px; line-height: 1.45; color: var(--muted-dark); }
+    .roadmap-result strong { display: block; margin-bottom: 5px; font: 700 9px "DM Sans",sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--green-deep); }
+    .roadmap-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 22px; margin: 0; padding: 0; list-style: none; }
+    .roadmap-list li { position: relative; padding-left: 22px; color: #343a35; font-size: 14px; line-height: 1.35; }
+    .roadmap-list li::before { content: "↗"; position: absolute; left: 0; top: 0; color: var(--green-deep); font-weight: 700; }
+    .roadmap-closing { margin: 14px auto 0; max-width: 1050px; text-align: center; color: var(--muted-dark); font-size: 13px; }
+    .roadmap-tabs-four { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .roadmap-tabs-five { grid-template-columns: repeat(5,minmax(0,1fr)); }
+
+    .dark-carousel .roadmap-tab { border-color: var(--line-dark); background: rgba(255,255,255,.055); color: var(--paper); }
+    .dark-carousel .roadmap-tab:hover { border-color: rgba(184,255,155,.45); }
+    .dark-carousel .roadmap-tab[aria-selected="true"] { border-color: rgba(184,255,155,.42); background: rgba(184,255,155,.14); box-shadow: inset 0 0 0 1px rgba(184,255,155,.05); }
+    .dark-carousel .roadmap-tab span,.dark-carousel .roadmap-month { color: var(--green); }
+    .dark-carousel .roadmap-arrow { border-color: var(--line-dark); background: rgba(255,255,255,.08); color: var(--paper); }
+    .dark-carousel .roadmap-arrow:hover { background: rgba(184,255,155,.16); }
+    .dark-carousel .roadmap-status { color: var(--muted); }
+    .dark-carousel .roadmap-status b { color: var(--green); }
+    .dark-carousel .roadmap-panel,.dark-carousel .roadmap-panel:nth-child(2) { border-color: rgba(184,255,155,.22); background: linear-gradient(135deg,rgba(184,255,155,.15),rgba(255,255,255,.035)); }
+    .dark-carousel .roadmap-result { border-color: var(--green); background: rgba(255,255,255,.05); color: #d2d8d2; }
+    .dark-carousel .roadmap-result strong { color: var(--green); }
+    .dark-carousel .roadmap-list li { color: #d2d8d2; }
+    .dark-carousel .roadmap-list li::before { color: var(--green); }
+    .dark-carousel .roadmap-panel h3 { color: var(--paper); }
+
+    .acquisition-highlight { margin-top: 14px; padding: 14px 18px; border-left: 2px solid var(--green); background: linear-gradient(90deg,rgba(184,255,155,.13),transparent); font-size: 15px; }
+    .light .acquisition-highlight, .soft .acquisition-highlight { border-color: var(--green-deep); background: linear-gradient(90deg,rgba(117,231,121,.23),transparent); color: var(--ink); }
+
+    .scale-slide .grid-2 { grid-template-columns: minmax(0,.88fr) minmax(430px,1.12fr); gap: clamp(34px,5vw,78px); }
+    .scale-stack { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+    .scale-stack .list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 22px; }
+    .scale-stack .list li { grid-template-columns: 20px 1fr; gap: 8px; font-size: clamp(13px,1vw,15px); }
+    .investment { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-dark); }
+    .investment span { display: block; margin-bottom: 4px; font-family: "DM Sans",sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--green); }
+    .investment strong { display: block; font-family: "DM Sans",sans-serif; font-size: clamp(30px,3.4vw,48px); line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--green); }
+    .investment small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+
+    .cta-actions { display: flex; gap: 12px; margin-top: 42px; flex-wrap: wrap; }
+    .btn { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; border: 1px solid var(--line-dark); border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .06em; cursor: pointer; transition: transform .2s var(--ease),background .2s,color .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary { border-color: var(--green); background: var(--green); color: var(--ink); }
+    .btn.secondary { background: transparent; }
+    .footer-note { position: absolute; bottom: 24px; left: clamp(24px,6vw,92px); right: clamp(24px,6vw,92px); display: flex; justify-content: space-between; z-index: 4; font-family: "DM Sans",sans-serif; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+
+    .plan-intro h2 { font-size: clamp(48px,6vw,82px); }
+
+    .price-block { padding: 32px 36px; border: 1px solid rgba(184,255,155,.3); border-radius: 20px; background: linear-gradient(135deg,rgba(10,28,14,.90),rgba(5,14,7,.94)); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .invest-card { background: rgba(8,22,11,.86) !important; backdrop-filter: blur(24px) !important; -webkit-backdrop-filter: blur(24px) !important; border-color: rgba(184,255,155,.22) !important; }
+    .price-label { display: block; margin-bottom: 10px; font-family: "DM Sans",sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--green-2); }
+    .price-value { font-family: "DM Sans",sans-serif; font-size: clamp(52px,7vw,96px); line-height: 1; letter-spacing: -.06em; color: var(--green); font-weight: 700; }
+    .price-sub { margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .price-conditions { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-dark); display: grid; gap: 12px; }
+    .price-condition { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--muted); }
+    .price-condition::before { content: "→"; color: var(--green-2); font-weight: 700; }
+
+    .deadline-block { padding: 32px 36px; border: 1px solid var(--line-light); border-radius: 20px; background: rgba(255,255,255,.5); }
+    .deadline-number { font-family: "DM Sans",sans-serif; font-size: clamp(52px,7vw,96px); line-height: 1; letter-spacing: -.06em; color: var(--green-deep); font-weight: 700; }
+    .deadline-unit { display: block; margin-top: 4px; font-family: "DM Sans",sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+
+    .exclusion-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .exclusion-card { padding: 20px 22px; }
+    .exclusion-card .card-index { margin-bottom: 10px; }
+    .exclusion-card h3 { margin-bottom: 10px; font-size: 16px; }
+    .exclusion-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .exclusion-list li { font-size: 11px; line-height: 1.35; color: var(--muted-dark); }
+    .exclusion-list li::before { content: "—"; margin-right: 6px; color: var(--muted); }
+
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease),transform .7s var(--ease); }
+    .is-visible .reveal { opacity: 1; transform: none; }
+    .is-visible .reveal:nth-child(2) { transition-delay: .08s; }
+    .is-visible .reveal:nth-child(3) { transition-delay: .15s; }
+    .is-visible .reveal:nth-child(4) { transition-delay: .22s; }
+    .is-visible .reveal:nth-child(5) { transition-delay: .29s; }
+
+    @media (max-width: 900px) {
+      html { scroll-snap-type: none; }
+      .rail { display: none; }
+      .grid-2,.grid-3,.dense-3,.exclusion-grid { grid-template-columns: 1fr; }
+      .journey-flow { grid-template-columns: 1fr; }
+      .slide { min-height: auto; padding-block: 110px 80px; }
+      .hero,.statement,.closing { min-height: 100svh; }
+      .footer-note { position: static; margin-top: 56px; }
+      .scale-slide .grid-2 { grid-template-columns: 1fr; }
+      .scale-stack .list { grid-template-columns: 1fr; }
+      .roadmap-tabs-four,.roadmap-tabs-five { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .roadmap-toolbar { grid-template-columns: 1fr; }
+      .roadmap-panel { min-height: 0; padding: 24px 20px; }
+      .roadmap-panel-grid { grid-template-columns: 1fr; gap: 22px; }
+      .roadmap-list { grid-template-columns: 1fr; }
+      .journey-step { min-height: auto; }
+      .journey-step h3 { margin-top: 0; }
+    }
+    @media (min-width: 901px) and (max-height: 800px) {
+      .slide { padding-top: 78px; padding-bottom: 34px; }
+      .kicker { margin-bottom: 22px; }
+      h2 { margin-bottom: 24px; font-size: clamp(34px,3.8vw,54px); }
+      .hero h1 { font-size: clamp(50px,6.2vw,86px); }
+      .card { padding: 24px; }
+      .journey-step { min-height: 190px; padding: 18px; }
+      .journey-step h3 { margin-top: 30px; font-size: 18px; }
+      .journey-step p { font-size: 11px; }
+      .closing .inner { padding-bottom: 70px; }
+      .scale-stack .list { gap: 6px 16px; }
+      .scale-stack .list li { font-size: 11.5px; line-height: 1.28; }
+      .investment { margin-top: 14px; padding-top: 13px; }
+      .investment strong { font-size: 31px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 18px 20px; }
+      .slide { padding-inline: 20px; }
+      h1 { font-size: clamp(48px,17vw,76px); }
+      h2 { font-size: clamp(36px,12vw,56px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *,*::before,*::after { animation: none!important; transition-duration: .01ms!important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media print {
+      .topbar,.rail,.progress,.skip { display: none!important; }
+      .slide { min-height: 100vh; break-after: page; padding: 72px; }
+      .reveal { opacity: 1; transform: none; }
+      .roadmap-toolbar { display: none; }
+      .roadmap-panels { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+      .roadmap-panel[hidden] { display: block; }
+      .roadmap-panel { min-height: 0; padding: 14px; border-radius: 12px; }
+      .roadmap-panel-grid { display: block; }
+      .roadmap-panel h3 { margin-bottom: 8px; font-size: 17px; }
+      .roadmap-month { margin-bottom: 8px; }
+      .roadmap-result { margin-bottom: 9px; padding: 9px; font-size: 8px; }
+      .roadmap-list { grid-template-columns: 1fr; gap: 2px; }
+      .roadmap-list li { padding-left: 12px; font-size: 7.5px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <header class="topbar">
+    <a class="brand" href="#slide-1" aria-label="LP Studio — voltar ao início">
+      <img class="brand-icon" src="../ademicon-segunda-reuniao/assets/ademicon/lp-studio-icon.png" alt="">
+      <img class="brand-type" src="../ademicon-segunda-reuniao/assets/ademicon/lp-studio-type.png" alt="LP Studio">
+    </a>
+    <div class="slide-count" aria-live="polite"><span id="current">01</span> / <span id="total">14</span></div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Navegação entre seções"></nav>
+
+  <main id="conteudo">
+
+    <!-- 01 · Capa -->
+    <section class="slide dark hero" id="slide-1" data-label="Capa">
+      <div class="grain"></div>
+      <div class="veil"></div>
+      <div class="orb hero-orb"></div>
+      <div class="inner">
+        <p class="kicker reveal">LP Studio · Proposta Comercial</p>
+        <h1 class="reveal">Desenvolvimento de <span class="serif">E-commerce</span></h1>
+        <p class="lead reveal">Estratégia visual, experiência de compra e implementação completa da loja virtual.</p>
+        <div class="hero-meta reveal">Proposta comercial · 2026</div>
+      </div>
+    </section>
+
+    <!-- 02 · Visão geral -->
+    <section class="slide light" id="slide-2" data-label="Visão geral">
+      <div class="inner grid-2">
+        <div>
+          <p class="kicker reveal">02 · O projeto</p>
+          <h2 class="reveal">Uma loja preparada para <span class="serif">vender.</span></h2>
+          <p class="lead reveal">E-commerce completo desenvolvido em uma plataforma consolidada — Nuvemshop ou Wix Ecommerce.</p>
+          <p class="reveal">Mais do que colocar produtos online, o objetivo é construir uma experiência de compra profissional, organizada e alinhada à identidade da marca. A entrega parte da pesquisa e direção visual, passa pela estruturação da experiência e chega até a implementação da loja pronta para operação.</p>
+          <div class="signal-row reveal">
+            <span class="signal">Nuvemshop</span>
+            <span class="signal">Wix Ecommerce</span>
+            <span class="signal">UX</span>
+            <span class="signal">Design</span>
+            <span class="signal">Implementação</span>
+          </div>
+          <div class="plan-outcome reveal"><strong>Resultado esperado</strong>Uma loja virtual profissional, responsiva e alinhada à identidade da marca, com toda a estrutura essencial para apresentar produtos, receber pedidos e iniciar a operação digital.</div>
+        </div>
+        <div>
+          <article class="card tint reveal" style="margin-bottom:14px">
+            <div class="card-index">ESCOPO</div>
+            <h3>Do conceito à publicação</h3>
+            <p>Pesquisa, direção visual, UX, design das interfaces, implementação, configuração e publicação da loja dentro do escopo apresentado.</p>
+          </article>
+          <article class="card reveal" style="margin-bottom:14px">
+            <div class="card-index">PLATAFORMA</div>
+            <h3>Tecnologia consolidada</h3>
+            <p>Utilizamos os recursos nativos e possibilidades de personalização da plataforma escolhida pelo cliente para garantir performance e facilidade de gestão.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-index">ENTREGA</div>
+            <h3>30 dias corridos</h3>
+            <p>Prazo iniciado após aprovação, pagamento inicial e envio de todos os materiais e informações necessárias.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · As 5 etapas -->
+    <section class="slide soft" id="slide-3" data-label="As 5 etapas">
+      <div class="inner">
+        <p class="kicker reveal">03 · Processo</p>
+        <h2 class="reveal">O projeto será desenvolvido em <span class="serif">5 etapas.</span></h2>
+        <p class="lead reveal" style="margin-bottom:28px">Cada etapa constrói sobre a anterior, garantindo que nenhuma decisão seja tomada sem a base certa.</p>
+        <div class="journey-flow">
+          <article class="card journey-step tint reveal">
+            <h3>Imersão e referências</h3>
+            <p>Análise do negócio, público, concorrentes e direção visual da loja.</p>
+          </article>
+          <article class="card journey-step reveal">
+            <h3>Direção visual</h3>
+            <p>Cores, tipografia, botões, cards, banners e padrão visual das principais páginas.</p>
+          </article>
+          <article class="card journey-step reveal">
+            <h3>Estrutura e experiência</h3>
+            <p>Arquitetura da loja, navegação, hierarquia de páginas e fluxo de compra.</p>
+          </article>
+          <article class="card journey-step reveal">
+            <h3>Implementação</h3>
+            <p>Configuração, personalização, catálogo, pagamentos, frete e todas as páginas.</p>
+          </article>
+          <article class="card journey-step tint reveal">
+            <h3>Revisão e publicação</h3>
+            <p>Checklist completo antes da publicação: navegação, responsividade, checkout e experiência mobile.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Imersão -->
+    <section class="slide dark" id="slide-4" data-label="01. Imersão e referências">
+      <div class="orb side-orb"></div>
+      <div class="inner">
+        <p class="kicker reveal">04 · Etapa 01</p>
+        <h2 class="reveal">Imersão e <span class="serif">referências.</span></h2>
+        <p class="lead reveal" style="margin-bottom:24px">Antes de iniciar o design, uma análise do negócio, produtos, público e principais referências do segmento.</p>
+        <div class="grid-3">
+          <article class="card tint reveal">
+            <div class="card-index">01 · NEGÓCIO</div>
+            <h3>Briefing</h3>
+            <p>Entendimento do negócio, objetivos, público-alvo e proposta de valor da marca.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-index">02 · MERCADO</div>
+            <h3>Análise de concorrentes</h3>
+            <p>Mapeamento das principais referências do segmento e identificação de oportunidades visuais e estratégicas.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-index">03 · DIREÇÃO</div>
+            <h3>Referências e UX</h3>
+            <p>Curadoria de referências de e-commerce e experiência de compra para definir a direção visual da loja.</p>
+          </article>
+        </div>
+        <div class="quote reveal">A direção visual da loja começa aqui — antes de qualquer tela, é preciso entender o que a marca precisa comunicar e como o público espera comprar.</div>
+      </div>
+    </section>
+
+    <!-- 05 · Direção visual -->
+    <section class="slide light" id="slide-5" data-label="02. Direção visual">
+      <div class="inner">
+        <p class="kicker reveal">05 · Etapa 02</p>
+        <h2 class="reveal">Direção <span class="serif">visual.</span></h2>
+        <p class="lead reveal" style="margin-bottom:24px">A identidade da marca traduzida para o ambiente digital — uma linguagem consistente para toda a experiência do e-commerce.</p>
+        <div class="grid-4">
+          <article class="card tint reveal">
+            <div class="card-index">IDENTIDADE</div>
+            <h3>Paleta de cores</h3>
+            <p>Seleção e aplicação das cores da marca no contexto digital, com variações para fundo, texto, botões e destaques.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-index">TIPOGRAFIA</div>
+            <h3>Fontes e hierarquia</h3>
+            <p>Definição do sistema tipográfico com títulos, subtítulos, corpo de texto, preços e descrições de produto.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-index">COMPONENTES</div>
+            <h3>Botões e cards</h3>
+            <p>Estilo de botões de ação, cards de produtos, tags de categoria, banners e elementos de interface.</p>
+          </article>
+          <article class="card tint reveal">
+            <div class="card-index">PADRÃO VISUAL</div>
+            <h3>Páginas principais</h3>
+            <p>Definição da direção visual das principais páginas da loja: home, listagem e página de produto.</p>
+          </article>
+        </div>
+        <div class="plan-outcome reveal"><strong>Resultado</strong>Uma base visual consistente — não um brand book completo, mas o suficiente para que toda a loja comunique a mesma identidade.</div>
+      </div>
+    </section>
+
+    <!-- 06 · Estrutura e experiência -->
+    <section class="slide soft" id="slide-6" data-label="03. Estrutura e experiência">
+      <div class="inner">
+        <p class="kicker reveal">06 · Etapa 03</p>
+        <h2 class="reveal">Estrutura e <span class="serif">experiência.</span></h2>
+        <p class="lead reveal" style="margin-bottom:24px">Antes da implementação, a arquitetura da loja é organizada pensando em navegação, clareza e facilidade de compra.</p>
+        <div class="dense-3">
+          <article class="card dense-card reveal">
+            <div class="card-index">DESCOBERTA</div>
+            <h3>Home e navegação</h3>
+            <ul class="dense-list">
+              <li>Home</li>
+              <li>Menu principal</li>
+              <li>Categorias</li>
+              <li>Busca</li>
+              <li>Banners e destaques</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">CATÁLOGO</div>
+            <h3>Produtos e listagem</h3>
+            <ul class="dense-list">
+              <li>Listagem de produtos</li>
+              <li>Filtros e ordenação</li>
+              <li>Página de produto</li>
+              <li>Galeria de imagens</li>
+              <li>Variações</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">CONVERSÃO</div>
+            <h3>Carrinho e checkout</h3>
+            <ul class="dense-list">
+              <li>Carrinho</li>
+              <li>Checkout</li>
+              <li>Minha conta</li>
+              <li>Confirmação de pedido</li>
+              <li>Acompanhamento</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">INSTITUCIONAL</div>
+            <h3>Marca e conteúdo</h3>
+            <ul class="dense-list">
+              <li>Sobre a marca</li>
+              <li>Contato</li>
+              <li>Páginas de política</li>
+              <li>FAQ</li>
+              <li>Páginas auxiliares</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">OPERAÇÃO</div>
+            <h3>Informações da loja</h3>
+            <ul class="dense-list">
+              <li>Política de troca e devolução</li>
+              <li>Política de entrega</li>
+              <li>Política de privacidade</li>
+              <li>Termos de uso</li>
+            </ul>
+          </article>
+          <article class="card dense-card tint reveal">
+            <div class="card-index">ADAPTAÇÃO</div>
+            <h3>Estrutura flexível</h3>
+            <p style="font-size:12px;line-height:1.45">A estrutura poderá ser adaptada de acordo com as necessidades do negócio e os recursos disponíveis na plataforma escolhida.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · Implementação -->
+    <section class="slide dark" id="slide-7" data-label="04. Implementação">
+      <div class="inner">
+        <p class="kicker reveal">07 · Etapa 04</p>
+        <h2 class="reveal">Implementação <span class="serif">completa.</span></h2>
+        <p class="lead reveal" style="margin-bottom:16px">Após a definição visual e estrutural, o projeto é implementado diretamente na plataforma escolhida. Clique para explorar cada grupo.</p>
+        <div class="roadmap-carousel dark-carousel reveal" data-roadmap-carousel>
+          <div class="roadmap-toolbar">
+            <div class="roadmap-tabs roadmap-tabs-five" role="tablist" aria-label="Grupos de implementação">
+              <button class="roadmap-tab" id="impl-tab-1" type="button" role="tab" aria-selected="true" aria-controls="impl-panel-1" data-roadmap-index="0"><span>Grupo 01</span><strong>Configuração e identidade</strong></button>
+              <button class="roadmap-tab" id="impl-tab-2" type="button" role="tab" aria-selected="false" aria-controls="impl-panel-2" data-roadmap-index="1" tabindex="-1"><span>Grupo 02</span><strong>Catálogo e páginas</strong></button>
+              <button class="roadmap-tab" id="impl-tab-3" type="button" role="tab" aria-selected="false" aria-controls="impl-panel-3" data-roadmap-index="2" tabindex="-1"><span>Grupo 03</span><strong>Checkout e pagamentos</strong></button>
+              <button class="roadmap-tab" id="impl-tab-4" type="button" role="tab" aria-selected="false" aria-controls="impl-panel-4" data-roadmap-index="3" tabindex="-1"><span>Grupo 04</span><strong>SEO e integrações</strong></button>
+              <button class="roadmap-tab" id="impl-tab-5" type="button" role="tab" aria-selected="false" aria-controls="impl-panel-5" data-roadmap-index="4" tabindex="-1"><span>Grupo 05</span><strong>Domínio e publicação</strong></button>
+            </div>
+            <div class="roadmap-controls"><button class="roadmap-arrow" type="button" data-roadmap-prev aria-label="Ver grupo anterior">←</button><span class="roadmap-status" aria-live="polite"><b data-roadmap-current>01</b> / 05</span><button class="roadmap-arrow" type="button" data-roadmap-next aria-label="Ver próximo grupo">→</button></div>
+          </div>
+          <div class="roadmap-panels">
+            <article class="roadmap-panel" id="impl-panel-1" role="tabpanel" aria-labelledby="impl-tab-1">
+              <div class="roadmap-panel-grid"><div><span class="roadmap-month">Grupo 01</span><h3>Configuração e identidade</h3><div class="roadmap-result"><strong>Objetivo</strong>Estruturar a base técnica e aplicar a identidade visual em toda a loja.</div></div><ul class="roadmap-list"><li>Configuração inicial da loja.</li><li>Personalização do tema.</li><li>Aplicação da identidade visual.</li><li>Estruturação das páginas.</li><li>Organização de menus e categorias.</li><li>Responsividade para desktop e mobile.</li></ul></div>
+            </article>
+            <article class="roadmap-panel" id="impl-panel-2" role="tabpanel" aria-labelledby="impl-tab-2" hidden>
+              <div class="roadmap-panel-grid"><div><span class="roadmap-month">Grupo 02</span><h3>Catálogo e páginas</h3><div class="roadmap-result"><strong>Objetivo</strong>Organizar produtos, categorias e estrutura de navegação da loja.</div></div><ul class="roadmap-list"><li>Configuração do catálogo inicial.</li><li>Configuração das páginas de produto.</li><li>Organização de categorias e subcategorias.</li><li>Estruturação dos menus de navegação.</li><li>Páginas institucionais.</li><li>Informações e políticas da loja.</li></ul></div>
+            </article>
+            <article class="roadmap-panel" id="impl-panel-3" role="tabpanel" aria-labelledby="impl-tab-3" hidden>
+              <div class="roadmap-panel-grid"><div><span class="roadmap-month">Grupo 03</span><h3>Checkout e pagamentos</h3><div class="roadmap-result"><strong>Objetivo</strong>Configurar toda a estrutura de finalização de compra e meios de pagamento.</div></div><ul class="roadmap-list"><li>Configuração do carrinho.</li><li>Configuração do checkout.</li><li>Configuração dos meios de pagamento disponíveis.</li><li>Configuração das opções de frete disponíveis.</li><li>Fluxo de confirmação e rastreio.</li><li>Página de minha conta.</li></ul></div>
+            </article>
+            <article class="roadmap-panel" id="impl-panel-4" role="tabpanel" aria-labelledby="impl-tab-4" hidden>
+              <div class="roadmap-panel-grid"><div><span class="roadmap-month">Grupo 04</span><h3>SEO e integrações</h3><div class="roadmap-result"><strong>Objetivo</strong>Conectar a loja com canais e ferramentas disponíveis nativamente na plataforma.</div></div><ul class="roadmap-list"><li>Configurações básicas de SEO disponíveis na plataforma.</li><li>Integração de redes sociais nativas.</li><li>Configuração de pixels disponíveis.</li><li>Canais nativos da plataforma.</li><li>Meta tags e descrições.</li><li>Ajustes gerais de performance.</li></ul></div>
+            </article>
+            <article class="roadmap-panel" id="impl-panel-5" role="tabpanel" aria-labelledby="impl-tab-5" hidden>
+              <div class="roadmap-panel-grid"><div><span class="roadmap-month">Grupo 05</span><h3>Domínio e publicação</h3><div class="roadmap-result"><strong>Objetivo</strong>Finalizar todos os ajustes e preparar a loja para publicação.</div></div><ul class="roadmap-list"><li>Configuração de domínio, caso o cliente já possua um.</li><li>Ajustes gerais para publicação.</li><li>Revisão técnica final.</li><li>Verificação de links e botões.</li><li>Teste do fluxo completo de compra.</li><li>Publicação da loja.</li></ul></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · Revisão e publicação -->
+    <section class="slide light" id="slide-8" data-label="05. Revisão e publicação">
+      <div class="inner">
+        <p class="kicker reveal">08 · Etapa 05</p>
+        <h2 class="reveal">Revisão e <span class="serif">publicação.</span></h2>
+        <p class="lead reveal" style="margin-bottom:24px">Com a loja implementada, uma revisão completa é realizada antes da publicação — nada vai ao ar sem passar pelo checklist final.</p>
+        <div class="dense-3">
+          <article class="card dense-card reveal">
+            <div class="card-index">NAVEGAÇÃO</div>
+            <h3>Estrutura e fluxo</h3>
+            <ul class="dense-list">
+              <li>Navegação geral</li>
+              <li>Links e botões</li>
+              <li>Menus e categorias</li>
+              <li>Busca</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">CATÁLOGO</div>
+            <h3>Produtos e conteúdo</h3>
+            <ul class="dense-list">
+              <li>Produtos e categorias</li>
+              <li>Imagens e descrições</li>
+              <li>Preços e variações</li>
+              <li>Informações institucionais</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">CONVERSÃO</div>
+            <h3>Compra e pagamento</h3>
+            <ul class="dense-list">
+              <li>Carrinho</li>
+              <li>Checkout</li>
+              <li>Pagamentos</li>
+              <li>Frete e entrega</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">FORMULÁRIOS</div>
+            <h3>Captura e contato</h3>
+            <ul class="dense-list">
+              <li>Formulários</li>
+              <li>Newsletter</li>
+              <li>Minha conta</li>
+              <li>Notificações</li>
+            </ul>
+          </article>
+          <article class="card dense-card reveal">
+            <div class="card-index">MOBILE</div>
+            <h3>Experiência mobile</h3>
+            <ul class="dense-list">
+              <li>Responsividade completa</li>
+              <li>Toque e navegação</li>
+              <li>Checkout mobile</li>
+              <li>Imagens e velocidade</li>
+            </ul>
+          </article>
+          <article class="card dense-card tint reveal">
+            <div class="card-index">PUBLICAÇÃO</div>
+            <h3>Revisão visual final</h3>
+            <p style="font-size:12px;line-height:1.45">Após a aprovação final, a loja está preparada para publicação e operação.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · Entregas incluídas -->
+    <section class="slide dark plan-detail delivery-slide scale-slide" id="slide-9" data-label="Entregas incluídas">
+      <div class="inner grid-2 scale-slide" style="grid-template-columns: minmax(0,.88fr) minmax(430px,1.12fr); gap: clamp(34px,5vw,78px);">
+        <div class="plan-intro">
+          <p class="kicker reveal">09 · Entregas</p>
+          <h2 class="reveal">Do conceito à loja <span class="serif">publicada.</span></h2>
+          <p class="lead reveal">Tudo que compõe a entrega completa do projeto — do planejamento à loja no ar.</p>
+          <div class="plan-outcome reveal"><strong>Escopo completo</strong>O investimento contempla planejamento, direção visual, UX, design, implementação, configuração e publicação da loja dentro do escopo apresentado.</div>
+        </div>
+        <div class="scale-stack reveal">
+          <ul class="list">
+            <li>Pesquisa e referências do segmento.</li>
+            <li>Direção visual do e-commerce.</li>
+            <li>Estrutura de UX e navegação.</li>
+            <li>Design das principais interfaces.</li>
+            <li>Implementação na plataforma escolhida.</li>
+            <li>Configuração de páginas e categorias.</li>
+            <li>Configuração do catálogo inicial.</li>
+            <li>Carrinho e checkout.</li>
+            <li>Meios de pagamento disponíveis na plataforma.</li>
+            <li>Configuração de frete.</li>
+            <li>Responsividade desktop e mobile.</li>
+            <li>SEO básico disponível na plataforma.</li>
+            <li>Integrações nativas da plataforma.</li>
+            <li>Revisão completa e publicação.</li>
+            <li>Orientação básica para gestão da loja após a entrega.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · Prazo -->
+    <section class="slide soft" id="slide-10" data-label="Prazo">
+      <div class="inner grid-2">
+        <div>
+          <p class="kicker reveal">10 · Prazo de produção</p>
+          <h2 class="reveal">30 dias <span class="serif">corridos.</span></h2>
+          <p class="lead reveal">O prazo de produção é iniciado após o alinhamento de todas as condições de início do projeto.</p>
+          <p class="reveal">Períodos aguardando materiais, informações, acessos, feedbacks ou aprovações do cliente não são contabilizados como período de produção.</p>
+          <div class="acquisition-highlight reveal">O prazo só começa quando tudo está pronto para começar de verdade.</div>
+        </div>
+        <div>
+          <div class="deadline-block reveal" style="margin-bottom:14px">
+            <span class="roadmap-month">Condições de início</span>
+            <ul class="number-list">
+              <li><span><strong>Aprovação da proposta</strong>Contrato assinado e escopo confirmado.</span></li>
+              <li><span><strong>Pagamento inicial</strong>50% do valor total no fechamento.</span></li>
+              <li><span><strong>Materiais da marca</strong>Logotipo, identidade visual e referências.</span></li>
+              <li><span><strong>Conteúdo do catálogo</strong>Produtos, imagens, preços e descrições.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · Investimento -->
+    <section class="slide dark statement" id="slide-11" data-label="Investimento">
+      <div class="grain"></div>
+      <div class="veil"></div>
+      <div class="orb hero-orb" style="opacity:.65"></div>
+      <div class="inner">
+        <p class="kicker reveal">11 · Investimento</p>
+        <h2 class="reveal" style="max-width:820px">Desenvolvimento completo do <span class="serif">e-commerce.</span></h2>
+        <div class="grid-2" style="margin-top:clamp(28px,4vh,48px); align-items:start">
+          <div class="price-block reveal">
+            <span class="price-label">Valor total do projeto</span>
+            <div class="price-value">R$ 5.000</div>
+            <p class="price-sub">Planejamento, direção visual, UX, design, implementação, configuração e publicação da loja dentro do escopo apresentado.</p>
+            <div class="price-conditions">
+              <div class="price-condition">50% no fechamento do contrato</div>
+              <div class="price-condition">50% na entrega final do projeto</div>
+            </div>
+          </div>
+          <div class="reveal" style="display:flex; flex-direction:column; gap:14px">
+            <div class="card invest-card">
+              <div class="card-index">PRAZO</div>
+              <h3 style="font-size:clamp(28px,3vw,42px); margin-bottom:6px">30 dias</h3>
+              <p>Corridos a partir do início oficial do projeto.</p>
+            </div>
+            <div class="card invest-card">
+              <div class="card-index">FORMA DE PAGAMENTO</div>
+              <h3 style="font-size:18px; margin-bottom:8px">Condições flexíveis</h3>
+              <p>O pagamento poderá ser dividido conforme condições acordadas antes do início do projeto.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · Custos não incluídos -->
+    <section class="slide light" id="slide-12" data-label="Custos não incluídos">
+      <div class="inner">
+        <p class="kicker reveal">12 · Custos não incluídos</p>
+        <h2 class="reveal">O investimento é referente ao <span class="serif">desenvolvimento</span> do projeto.</h2>
+        <p class="lead reveal" style="margin-bottom:24px">Os itens abaixo não estão incluídos no valor de R$ 5.000 e poderão ser contratados diretamente pelo cliente ou orçados separadamente.</p>
+        <div class="exclusion-grid">
+          <article class="card exclusion-card reveal">
+            <div class="card-index">PLATAFORMA</div>
+            <h3>Custos de assinatura</h3>
+            <ul class="exclusion-list">
+              <li>Mensalidade da Nuvemshop, Wix ou plataforma escolhida</li>
+              <li>Compra e renovação de domínio</li>
+              <li>Planos de hospedagem quando aplicável</li>
+              <li>Temas premium</li>
+              <li>Aplicativos e plugins pagos</li>
+            </ul>
+          </article>
+          <article class="card exclusion-card reveal">
+            <div class="card-index">OPERAÇÃO</div>
+            <h3>Taxas e transações</h3>
+            <ul class="exclusion-list">
+              <li>Taxas de gateways e meios de pagamento</li>
+              <li>Taxas sobre vendas e transações</li>
+              <li>Serviços externos de logística</li>
+              <li>Sistemas ERP, CRM ou integrações externas</li>
+            </ul>
+          </article>
+          <article class="card exclusion-card reveal">
+            <div class="card-index">CONTEÚDO</div>
+            <h3>Produção de conteúdo</h3>
+            <ul class="exclusion-list">
+              <li>Fotografia e produção de vídeos</li>
+              <li>Produção de textos extensos para produtos</li>
+              <li>Licenças de fontes, imagens ou ativos pagos</li>
+              <li>Tráfego pago e campanhas de marketing</li>
+              <li>Gestão contínua do e-commerce</li>
+            </ul>
+          </article>
+        </div>
+        <div class="acquisition-highlight reveal" style="margin-top:18px">Desenvolvimentos personalizados, integrações complexas ou funcionalidades fora dos recursos nativos da plataforma podem exigir orçamento adicional.</div>
+      </div>
+    </section>
+
+    <!-- 13 · Responsabilidades do cliente -->
+    <section class="slide soft" id="slide-13" data-label="Responsabilidades do cliente">
+      <div class="inner grid-2">
+        <div>
+          <p class="kicker reveal">13 · Responsabilidades</p>
+          <h2 class="reveal">O que o cliente precisa <span class="serif">fornecer.</span></h2>
+          <p class="lead reveal">Para que o projeto avance dentro do prazo previsto, os materiais e informações abaixo devem ser fornecidos antes do início da produção.</p>
+          <p class="reveal" style="margin-top:16px">Conteúdos que não forem fornecidos poderão ser utilizados como placeholders durante o desenvolvimento e substituídos antes da publicação.</p>
+          <div class="plan-outcome reveal"><strong>Importante</strong>Atrasos no envio de materiais impactam diretamente o prazo de entrega e não são contabilizados como período de produção.</div>
+        </div>
+        <div>
+          <ol class="number-list reveal">
+            <li><span><strong>Identidade visual</strong>Logotipo e materiais existentes da marca em alta resolução.</span></li>
+            <li><span><strong>Fotografias dos produtos</strong>Imagens de boa qualidade de todos os produtos que serão cadastrados.</span></li>
+            <li><span><strong>Informações do catálogo</strong>Nome, descrição, preço, variações e categorias de cada produto.</span></li>
+            <li><span><strong>Dados institucionais</strong>Informações sobre a marca, equipe, história e diferenciais.</span></li>
+            <li><span><strong>Políticas e dados legais</strong>Políticas de troca, devolução, privacidade e termos de uso.</span></li>
+            <li><span><strong>Dados de operação</strong>Informações de pagamento, logística e configurações de frete.</span></li>
+            <li><span><strong>Acessos necessários</strong>Acesso à plataforma escolhida e ao domínio, se já existirem.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 · Encerramento -->
+    <section class="slide dark closing hero" id="slide-14" data-label="Encerramento">
+      <div class="grain"></div>
+      <div class="veil"></div>
+      <div class="orb hero-orb"></div>
+      <div class="inner">
+        <p class="kicker reveal">LP Studio · E-commerce</p>
+        <h1 class="reveal">Uma loja pronta para <span class="serif">crescer.</span></h1>
+        <p class="lead reveal">Uma loja virtual profissional, responsiva e alinhada à identidade da marca — com toda a estrutura para apresentar produtos, receber pedidos e iniciar a operação digital.</p>
+        <div class="hero-meta reveal">Investimento: R$ 5.000 · Prazo: até 30 dias corridos · 50% no fechamento + 50% na entrega</div>
+        <div class="cta-actions reveal">
+          <a class="btn primary" href="#slide-11">Ver investimento ↗</a>
+          <a class="btn secondary" href="#slide-1">Voltar ao início ↑</a>
+        </div>
+        <div class="footer-note"><span>Growth Design Studio</span><span>Estratégia · Design · Implementação</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const presentation = document.getElementById('conteudo');
+    Array.from({length:14},(_,index) => `slide-${index+1}`).forEach(id => {
+      const slide = document.getElementById(id);
+      if (slide) presentation.appendChild(slide);
+    });
+
+    document.querySelectorAll('[data-roadmap-carousel]').forEach(carousel => {
+      const tabs = [...carousel.querySelectorAll('[data-roadmap-index]')];
+      const panels = [...carousel.querySelectorAll('[role="tabpanel"]')];
+      const currentMonth = carousel.querySelector('[data-roadmap-current]');
+      let activeIndex = 0;
+
+      const showMonth = index => {
+        activeIndex = (index + panels.length) % panels.length;
+        tabs.forEach((tab,tabIndex) => {
+          const isActive = tabIndex === activeIndex;
+          tab.setAttribute('aria-selected',String(isActive));
+          tab.tabIndex = isActive ? 0 : -1;
+        });
+        panels.forEach((panel,panelIndex) => {
+          panel.hidden = panelIndex !== activeIndex;
+        });
+        currentMonth.textContent = String(activeIndex + 1).padStart(2,'0');
+      };
+
+      tabs.forEach((tab,index) => tab.addEventListener('click',() => showMonth(index)));
+      carousel.querySelector('[data-roadmap-prev]').addEventListener('click',() => showMonth(activeIndex - 1));
+      carousel.querySelector('[data-roadmap-next]').addEventListener('click',() => showMonth(activeIndex + 1));
+      carousel.addEventListener('keydown',event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === 'Home') showMonth(0);
+        else if (event.key === 'End') showMonth(panels.length - 1);
+        else showMonth(activeIndex + (event.key === 'ArrowRight' ? 1 : -1));
+        tabs[activeIndex].focus();
+      });
+    });
+
+    const slides = [...document.querySelectorAll('.slide')];
+    const rail = document.getElementById('rail');
+    const current = document.getElementById('current');
+    const total = document.getElementById('total');
+    const progress = document.getElementById('progress');
+    total.textContent = String(slides.length).padStart(2,'0');
+
+    slides.forEach((slide,index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${String(index+1).padStart(2,'0')} — ${slide.dataset.label}`);
+      button.addEventListener('click', () => slide.scrollIntoView({behavior:'smooth'}));
+      rail.appendChild(button);
+    });
+    const dots = [...rail.children];
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        const index = slides.indexOf(entry.target);
+        current.textContent = String(index+1).padStart(2,'0');
+        dots.forEach((dot,i) => dot.classList.toggle('active',i===index));
+      });
+    },{threshold:.48});
+    slides.forEach(slide => observer.observe(slide));
+
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max ? scrollY/max*100 : 0}%`;
+    };
+    addEventListener('scroll',updateProgress,{passive:true});
+    addEventListener('resize',updateProgress);
+    updateProgress();
+
+    addEventListener('keydown',event => {
+      if (!['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(event.key)) return;
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      event.preventDefault();
+      const active = Math.max(0,slides.findIndex(slide => {
+        const rect = slide.getBoundingClientRect();
+        return rect.top <= innerHeight*.52 && rect.bottom >= innerHeight*.48;
+      }));
+      const direction = ['ArrowUp','PageUp'].includes(event.key) ? -1 : 1;
+      slides[Math.min(slides.length-1,Math.max(0,active+direction))].scrollIntoView({behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
